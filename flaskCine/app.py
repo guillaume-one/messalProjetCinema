@@ -3,6 +3,7 @@ import pymysql, os
 import pymysql.cursors
 from config import Config # Importe la configuration
 import json
+from datetime import datetime
 
 app = Flask(__name__)
 
@@ -238,6 +239,49 @@ def add_film():
         succes = True
 
     return render_template('admin/add_film.html', succes=succes, film=titre, message_succes=message_succes)
+
+@app.route('/admin/add_seance')
+def formulaire_seance():
+    co = get_db_connection()
+    cursor = co.cursor()
+
+    requete_film = "SELECT * FROM film;"
+    cursor.execute(requete_film)
+    films = cursor.fetchall()
+
+    requete_salle = "SELECT * FROM salle;"
+    cursor.execute(requete_salle)
+    salles = cursor.fetchall()
+
+    succes = False
+
+    return render_template('admin/add_seance.html', succes=succes, films=films, salles=salles)
+
+@app.route('/add_seance', methods=['POST'])
+def add_seance():
+    co = get_db_connection()
+    cursor = co.cursor()
+
+    id_film = int(request.form.get('film'))
+    id_salle = int(request.form.get('salle'))
+    heure_date = request.form.get('heure_date')
+    version_langue = request.form.get('langue')
+
+    requete_sql = "INSERT INTO seances (heure_date, id_salle, id_film, version_langue) VALUES (%s, %s, %s, %s)"
+    cursor.execute(requete_sql, (heure_date, id_salle, id_film, version_langue))
+    co.commit()
+
+    requete_film = "SELECT * FROM film WHERE id = %s"
+    cursor.execute(requete_film, id_film)
+    titre = cursor.fetchone()["titre"]
+
+    heure_affichage = datetime.fromisoformat(heure_date).strftime("%d/%m/%Y à %Hh%M")
+
+    message_succes = "La séance du " + heure_affichage + " concernant le film " + titre + " a bien été enregistrée."
+    
+    succes = True
+
+    return render_template('admin/add_seance.html', succes=succes, film=titre, message_succes=message_succes)
 
 from update_date import mettre_a_jour_seances
 

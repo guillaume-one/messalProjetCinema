@@ -1,0 +1,76 @@
+{% extends "base_admin.html" %}
+
+{% block titre %}
+    {% if succes %}
+        Ajout de séance | {{ film }}
+    {% else %}
+        Ajout de séance
+    {% endif %}
+{% endblock %}
+
+{% block contenu %}
+    {% if succes %}
+
+        {{ message_succes }}
+
+    {% else %}
+
+        <div class="container">
+            <div class="row justify-content-center">
+            <div class="col-12 col-md-8 col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4 p-md-5">
+                    
+                    <div class="mb-4">
+                    <h1 class="h3 fw-bold mb-1">Ajouter une séance</h1>
+                    <p class="text-body-secondary small mb-0">Renseignez les informations de la séance.</p>
+                    </div>
+
+                    <form action="/add_seance" method="post" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label for="film" class="form-label fw-medium">Film</label>
+                            <select class="form-select" id="film" name="film" required>
+                                {% for film in films %}
+                                    <option value="{{ film.id }}">{{ film.titre }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="salle" class="form-label fw-medium">Salle</label>
+                            <select class="form-select" id="salle" name="salle" required>
+                                {% for salle in salles %}
+                                    <option value="{{ salle.ID }}">{{ salle.Nom }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="heure_date" class="form-label fw-medium">Heure et date de la séance</label>
+                            <input type="datetime-local" class="form-control" id="heure_date" name="heure_date" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="langue" class="form-label fw-medium">Version du film</label>
+                            <select class="form-select" id="langue" name="langue" required>
+                                <option value="VF">Version Fançaise (VF)</option>
+                                <option value="VO">Version Originale (VO)</option>
+                                <option value="VOSTFR">Version Originale Sous-Titrée Français (VOSTFR)</option>
+                            </select>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg fw-semibold">
+                                Ajouter
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+                </div>
+            </div>
+            </div>
+        </div>
+
+    {% endif %}
+{% endblock %}

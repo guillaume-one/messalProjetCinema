@@ -1,0 +1,58 @@
+{% extends "base_admin.html" %}
+
+{% block titre %}
+    Accueil | Gestion du site
+{% endblock %}
+
+{% block contenu %}
+<div class="container py-5">
+    <!-- En-tête de la page -->
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="display-6 fw-bold">Tableau de bord</h1>
+            <p class="text-muted">Gérez le catalogue de films et la programmation des séances.</p>
+        </div>
+    </div>
+
+    <!-- Grille des sections -->
+    <div class="row g-4">
+        
+        <!-- Carte Gestion des Films -->
+        <div class="col-md-6">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body d-flex flex-column justify-content-between p-4">
+                    <div>
+                        <h5 class="card-title fw-bold mb-2">Gestion des Films</h5>
+                        <p class="card-text text-muted mb-4">
+                            Consultez la liste des films enregistrés ou ajoutez une nouvelle œuvre au catalogue.
+                        </p>
+                    </div>
+                    <div class="d-grid gap-2 d-sm-flex">
+                        <a href="/films" class="btn btn-outline-primary">Voir les films</a>
+                        <a href="/admin/add_film" class="btn btn-primary">Ajouter un film</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Carte Gestion des Séances -->
+        <div class="col-md-6">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body d-flex flex-column justify-content-between p-4">
+                    <div>
+                        <h5 class="card-title fw-bold mb-2">Gestion des Séances</h5>
+                        <p class="card-text text-muted mb-4">
+                            Visualisez le planning actuel des projections ou programmez un nouvel horaire.
+                        </p>
+                    </div>
+                    <div class="d-grid gap-2 d-sm-flex">
+                        <a href="/seances" class="btn btn-outline-success">Voir les séances</a>
+                        <a href="/admin/add_seance" class="btn btn-success">Ajouter une séance</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

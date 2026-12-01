@@ -4,6 +4,7 @@
 
 /flaskCine/.idea
 /flaskCine/.venv
+/flaskCine/__pycache__
 
 /flaskCine/config.env
 /flaskCine/__pycache__

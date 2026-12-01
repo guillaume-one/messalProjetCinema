@@ -1,9 +1,14 @@
-from flask import Flask, jsonify, render_template, redirect, url_for
-import pymysql
+from flask import Flask, jsonify, render_template, redirect, url_for, request
+import pymysql, os
 import pymysql.cursors
 from config import Config # Importe la configuration
 import json
+
 app = Flask(__name__)
+
+UPLOAD_FOLDER = 'static/Ressources/Images'
+app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+
 def get_db_connection():
     """Crée la connexion à MariaDB avec les identifiants de config.py."""
     return pymysql.connect(
@@ -13,6 +18,7 @@ def get_db_connection():
         database=Config.DB_NAME,
         cursorclass=pymysql.cursors.DictCursor # Renvoie les lignes sous forme de dictionnaires
         )
+
 # Route unique pour la page d'accueil
 @app.route('/testBDD')
 def home():
@@ -51,7 +57,9 @@ def index():
     co = get_db_connection()
     cursor = co.cursor()
 
-    requete = "SELECT seances.ID, heure_date, id_film, id_salle, film.titre, salle.num, film.resume, film.affiche, film.interdit_moins_16_ans FROM seances JOIN film ON film.ID = seances.id_film JOIN salle ON seances.id_salle = salle.ID ORDER BY heure_date LIMIT 3;"
+    cursor.execute("SET lc_time_names = 'fr_FR';")
+
+    requete = "SELECT seances.ID, DATE_FORMAT(heure_date, '%W %e %M %Y à %H:%i') as heure_date, id_film, id_salle, film.titre, salle.num, film.resume, film.affiche, film.interdit_moins_16_ans FROM seances JOIN film ON film.ID = seances.id_film JOIN salle ON seances.id_salle = salle.ID ORDER BY heure_date LIMIT 3;"
     cursor.execute(requete)
 
     prochaines_seances = cursor.fetchall()
@@ -74,12 +82,16 @@ def seances():
     cursor.execute(requete_film)
     info_seances_films = cursor.fetchall()
 
+    requete_film = "SELECT * FROM film;"
+    cursor.execute(requete_film)
+    films = cursor.fetchall()
+
     print(info_seances_films)
 
     cursor.close()
     co.close()
 
-    return render_template('seances.html', info_seances_films=info_seances_films)
+    return render_template('seances.html', info_seances_films=info_seances_films, films=films)
 
 @app.route('/seance/<num_salle>')
 def seance(num_salle):
@@ -92,11 +104,16 @@ def seance(num_salle):
 
     cursor.execute(requete_seance, num_salle)
     seances = cursor.fetchall()
+
+    requete_film = "SELECT * FROM film;"
+    cursor.execute(requete_film)
+    films = cursor.fetchall()
+
     print(seances)
     cursor.close()
     co.close()
 
-    return render_template('seance.html', seances=seances, num_salle=num_salle)
+    return render_template('seance.html', seances=seances, num_salle=num_salle, films=films)
 
 @app.route('/getseances/<num_salle>')
 def seance_json(num_salle):
@@ -112,7 +129,7 @@ def seance_json(num_salle):
     cursor.close()
     co.close()
 
-    return seances
+    return jsonify(seances)
 
 @app.route('/film/')
 def film_sans_variable():
@@ -146,9 +163,10 @@ def film(id_film):
     requete_film = "SELECT * FROM film;"
     cursor.execute(requete_film)
     films = cursor.fetchall()
-
-    requete_seances = "SELECT * FROM seances JOIN salle ON seances.id_salle=salle.id JOIN film ON seances.id_film=film.id WHERE seances.id_film = %s;"
-    cursor.execute(requete_seances, id_film)
+    cursor.execute("SET lc_time_names = 'fr_FR';")
+    requete_seances = """
+    SELECT salle.num, seances.version_langue, DATE_FORMAT(seances.heure_date, %s) as heure_date FROM seances JOIN salle ON seances.id_salle=salle.id JOIN film ON seances.id_film=film.id WHERE seances.id_film = %s;"""
+    cursor.execute(requete_seances, ("%W %e %M %Y à %H:%i", id_film))
 
     seances = cursor.fetchall()
 
@@ -159,6 +177,71 @@ def film(id_film):
         return render_template('film.html', film_info=film_info, films=films, seances=seances)
     else:
         return redirect(url_for('films'))
+
+@app.route('/admin')
+def accueil_admin():
+    return render_template('admin/index.html')
+
+@app.route('/admin/add_film')
+def formulaire():
+    succes = False
+    return render_template('admin/add_film.html', succes=succes)
+
+@app.route('/add_film', methods=['POST'])
+def add_film():
+    LANGUE = ['francais', 'anglais']
+
+    titre = request.form.get('titre', "").strip()
+    langue = request.form.get('langue', "francais")
+    duree = int(request.form.get('duree'))
+    interdiction = bool(request.form.get('interdiction'))
+    resume = request.form.get('resume', "").strip()
+    
+    image = request.files.get('affiche', "")
+    nom_image = None
+
+    erreur_saisie = False
+
+    if langue not in LANGUE:
+        print("Erreur langue")
+        erreur_saisie = True
+
+    if not duree or duree < int(1) or duree > int(600):
+        erreur_saisie = True
+
+    if len(resume) > 600:
+        erreur_saisie = True
+
+    if titre == "" or resume == "":
+        erreur_saisie = True
+
+    if erreur_saisie:
+            message_succes = "Le formulaire contient des erreurs, merci de vérifier vos informations."
+            succes = True
+    else:
+        message_succes = "Le film " + titre + " est enregistré."
+        if image and image.filename != '':
+            nom_image = image.filename
+
+            os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+
+            image.save(os.path.join(app.config['UPLOAD_FOLDER'], nom_image))
+
+        co = get_db_connection()
+        cursor = co.cursor()
+
+        sql = "INSERT INTO film (titre, resume, duree, interdit_moins_16_ans, langue, affiche) VALUES (%s, %s, %s, %s, %s, %s);"
+
+        cursor.execute(sql, (titre, resume, duree, interdiction, langue, nom_image))
+        co.commit()
+
+        succes = True
+
+    return render_template('admin/add_film.html', succes=succes, film=titre, message_succes=message_succes)
+
+from update_date import mettre_a_jour_seances
+
+mettre_a_jour_seances()
 
 if __name__ == '__main__':
     app.run(debug=True)

@@ -18,6 +18,7 @@ def get_db_connection():
         database=Config.DB_NAME,
         cursorclass=pymysql.cursors.DictCursor # Renvoie les lignes sous forme de dictionnaires
         )
+
 # Route unique pour la page d'accueil
 @app.route('/testBDD')
 def home():
@@ -56,7 +57,9 @@ def index():
     co = get_db_connection()
     cursor = co.cursor()
 
-    requete = "SELECT seances.ID, heure_date, id_film, id_salle, film.titre, salle.num, film.resume, film.affiche, film.interdit_moins_16_ans FROM seances JOIN film ON film.ID = seances.id_film JOIN salle ON seances.id_salle = salle.ID ORDER BY heure_date LIMIT 3;"
+    cursor.execute("SET lc_time_names = 'fr_FR';")
+
+    requete = "SELECT seances.ID, DATE_FORMAT(heure_date, '%W %e %M %Y à %H:%i') as heure_date, id_film, id_salle, film.titre, salle.num, film.resume, film.affiche, film.interdit_moins_16_ans FROM seances JOIN film ON film.ID = seances.id_film JOIN salle ON seances.id_salle = salle.ID ORDER BY heure_date LIMIT 3;"
     cursor.execute(requete)
 
     prochaines_seances = cursor.fetchall()
@@ -160,10 +163,10 @@ def film(id_film):
     requete_film = "SELECT * FROM film;"
     cursor.execute(requete_film)
     films = cursor.fetchall()
-    SET lc_time_names = 'fr_FR';
+    cursor.execute("SET lc_time_names = 'fr_FR';")
     requete_seances = """
-    SELECT salle.num, seances.version_langue, DATE_FORMAT(seances.heure_date, \'\%W \%e \%M \%Y à %H:%i\') as heure_date FROM seances JOIN salle ON seances.id_salle=salle.id JOIN film ON seances.id_film=film.id WHERE seances.id_film = %s;"""
-    cursor.execute(requete_seances, id_film)
+    SELECT salle.num, seances.version_langue, DATE_FORMAT(seances.heure_date, %s) as heure_date FROM seances JOIN salle ON seances.id_salle=salle.id JOIN film ON seances.id_film=film.id WHERE seances.id_film = %s;"""
+    cursor.execute(requete_seances, ("%W %e %M %Y à %H:%i", id_film))
 
     seances = cursor.fetchall()
 
@@ -175,37 +178,66 @@ def film(id_film):
     else:
         return redirect(url_for('films'))
 
-@app.route('/form-film')
-def formulaire():
-    return render_template('formulaire_film.html')
+@app.route('/admin')
+def accueil_admin():
+    return render_template('admin/index.html')
 
-@app.route('/ajouter_film', methods=['POST'])
-def ajouter_film():
-    titre = request.form.get('titre')
-    langue = request.form.get('langue')
-    duree = request.form.get('duree')
+@app.route('/admin/add_film')
+def formulaire():
+    succes = False
+    return render_template('admin/add_film.html', succes=succes)
+
+@app.route('/add_film', methods=['POST'])
+def add_film():
+    LANGUE = ['francais', 'anglais']
+
+    titre = request.form.get('titre', "").strip()
+    langue = request.form.get('langue', "francais")
+    duree = int(request.form.get('duree'))
     interdiction = bool(request.form.get('interdiction'))
-    resume = request.form.get('resume')
+    resume = request.form.get('resume', "").strip()
     
-    image = request.files.get('affiche')
+    image = request.files.get('affiche', "")
     nom_image = None
 
-    if image and image.filename != '':
-        nom_image = image.filename
+    erreur_saisie = False
 
-        os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+    if langue not in LANGUE:
+        print("Erreur langue")
+        erreur_saisie = True
 
-        image.save(os.path.join(app.config['UPLOAD_FOLDER'], nom_image))
+    if not duree or duree < int(1) or duree > int(600):
+        erreur_saisie = True
 
-    co = get_db_connection()
-    cursor = co.cursor()
+    if len(resume) > 600:
+        erreur_saisie = True
 
-    sql = "INSERT INTO film (titre, resume, duree, interdit_moins_16_ans, langue, affiche) VALUES (%s, %s, %s, %s, %s, %s);"
+    if titre == "" or resume == "":
+        erreur_saisie = True
 
-    cursor.execute(sql, (titre, resume, duree, interdiction, langue, nom_image))
-    co.commit()
-    
-    return render_template('succes_ajout_film.html', film=titre)
+    if erreur_saisie:
+            message_succes = "Le formulaire contient des erreurs, merci de vérifier vos informations."
+            succes = True
+    else:
+        message_succes = "Le film " + titre + " est enregistré."
+        if image and image.filename != '':
+            nom_image = image.filename
+
+            os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+
+            image.save(os.path.join(app.config['UPLOAD_FOLDER'], nom_image))
+
+        co = get_db_connection()
+        cursor = co.cursor()
+
+        sql = "INSERT INTO film (titre, resume, duree, interdit_moins_16_ans, langue, affiche) VALUES (%s, %s, %s, %s, %s, %s);"
+
+        cursor.execute(sql, (titre, resume, duree, interdiction, langue, nom_image))
+        co.commit()
+
+        succes = True
+
+    return render_template('admin/add_film.html', succes=succes, film=titre, message_succes=message_succes)
 
 from update_date import mettre_a_jour_seances
 

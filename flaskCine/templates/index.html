@@ -19,7 +19,7 @@
                     <h3><i>{{ prochaines_seances[0].titre}}</i></h3>
                     <br><br>
 
-                    <p>Séance à <b>{{ prochaines_seances[0].heure_date }} / Salle {{ prochaines_seances[0].num }}</b></p>
+                    <p>Séance du <b>{{ prochaines_seances[0].heure_date }} / Salle {{ prochaines_seances[0].num }}</b></p>
                     <br>
                     <h4>Résumé du film</h4>
                     <br>
@@ -41,7 +41,7 @@
                     <div>
                         <h3 class="film">{{ prochaines_seances[1].titre }}</h3>
                         <br>
-                        <h3>Séance à {{ prochaines_seances[1].heure_date }} / salle {{ prochaines_seances[1].num }}</h3>
+                        <h3>Séance du {{ prochaines_seances[1].heure_date }} / salle {{ prochaines_seances[1].num }}</h3>
                     </div>
                     {% if prochaines_seances[1].interdit_moins_16_ans %}
                     <img src="{{ url_for('static', filename='Ressources/Images/interdiction-moins-de-16-ans.png') }}" style="height: 75px;" class="img-fluid" alt="badge-moins-16-ans">
@@ -54,7 +54,7 @@
                     <div>
                         <h3 class="film">{{ prochaines_seances[2].titre }}</h3>
                         <br>
-                        <h3>Séance à {{ prochaines_seances[2].heure_date }} / salle {{ prochaines_seances[2].num }}</h3>
+                        <h3>Séance du {{ prochaines_seances[2].heure_date }} / salle {{ prochaines_seances[2].num }}</h3>
                     </div>
                     {% if prochaines_seances[2].interdit_moins_16_ans %}
                     <img src="{{ url_for('static', filename='Ressources/Images/interdiction-moins-de-16-ans.png') }}" style="height: 75px;" class="img-fluid" alt="badge-moins-16-ans">

@@ -8,3 +8,6 @@
 
 /flaskCine/config.env
 /flaskCine/__pycache__
+
+.pytest_cache
+flaskCine/tests/__pycache__

@@ -38,7 +38,7 @@ jobs:
       - name: Mettre a jour le site sur Alwaysdata
         uses: appleboy/ssh-action@v1.2.0
         with:
-          host: ssh-messal-guillaume.alwasdata.net
+          host: ssh-messal-guillaume.alwaysdata.net
           username: messal-guillaume
           key: ${{ secrets.ALWAYSDATA_SSH_KEY }}
           port: 22

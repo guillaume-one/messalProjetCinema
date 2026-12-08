@@ -1,24 +1,35 @@
 {% extends "base.html" %}
-{% block titre %}
-    Films
-{% endblock %}
+
+{% block titre %} Films {% endblock %}
 
 {% block contenu %}
-    <div id="main" class="container-fluid">
-        <div class="container">
-            <div class="row">
-                {% for film in films %}
-                    <div class="col-4">
-                        <a href="/film/{{ film.id }}">
-                            <img src="{{ url_for('static', filename="Ressources/Images/" ~ film.affiche) }}">
-                        </a>
-                    </div>
-                {% endfor %}
-            </div>
-        </div>
+<div id="main" class="container py-4">
+  <h1 class="mb-4 text-center">Films à l'affiche</h1>
 
-        <br><br>
-
-        <a href="/" class="btn btn-primary">Revenir à l'accueil</a>
+  <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-5 g-4">
+    {% for film in films %}
+    <div class="col">
+      <div class="card h-100 shadow-sm border-0 overflow-hidden">
+        <a href="/film/{{ film.id }}" class="text-decoration-none text-dark">
+          <div class="ratio" style="--bs-aspect-ratio: 150%;">
+            <img src="{{ url_for('static', filename='Ressources/Images/' ~ film.affiche) }}" 
+                 class="card-img-top object-fit-cover" 
+                 alt="Affiche du film {{ film.titre | default('') }}">
+          </div>
+          
+          {% if film.titre %}
+          <div class="card-body p-2 text-center">
+            <h2 class="card-title h6 mb-0 text-truncate">{{ film.titre }}</h2>
+          </div>
+          {% endif %}
+        </a>
+      </div>
     </div>
+    {% endfor %}
+  </div>
+
+  <div class="text-center mt-5">
+    <a href="/" class="btn btn-primary px-4">Revenir à l'accueil</a>
+  </div>
+</div>
 {% endblock %}

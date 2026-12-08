@@ -1,46 +1,78 @@
 {% extends "base.html" %}
+
 {% block titre %}
     Film | {{ film_info.titre }}
 {% endblock %}
 
 {% block contenu %}
-    <div id="main" class="container-fluid">
+<div id="main" class="container py-4">
 
-        <h1>{{ film_info.titre }}</h1>
+  <div class="card shadow-sm border-0 mb-5">
+    <div class="card-body p-4 p-md-5">
+      <div class="row g-4 align-items-start">
+        
+        <div class="col-12 col-md-8 col-lg-9 order-2 order-md-1">
+          <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+            <h1 class="display-6 fw-bold mb-0">{{ film_info.titre }}</h1>
+            
+            {% if film_info.interdit_moins_16_ans %}
+              <img src="{{ url_for('static', filename='Ressources/Images/interdiction-moins-de-16-ans.png') }}" 
+                   alt="Interdit aux moins de 16 ans" 
+                   style="height: 45px;">
+            {% endif %}
+          </div>
 
-        <div class="container">
-            <div class="row">
-                <div class="col-9">
-                    <p><h2>Durée du film</h2> {{ film_info.duree }} min
-                    {% if film_info.interdit_moins_16_ans %}
-                        <img src="{{ url_for('static', filename="Ressources/Images/interdiction-moins-de-16-ans.png") }}" style="height: 75px;">
-                    {% endif %}
-                    </p>
-                    <h2>Résumé</h2>
-                    <p>{{ film_info.resume }}</p>
+          <div class="mb-4">
+            <span class="badge bg-secondary fs-6 fw-normal">Durée : {{ film_info.duree }} min</span>
+          </div>
 
-                    <br>
-                    <br>
-                    <h2>Séances</h2>
-                    <ul>
-                        {% for seance in seances %}
-                            <li>Séance du {{ seance.heure_date }}
-                                <ul>
-                                    <li>Salle {{ seance.num }}</li>
-                                    <li>Langue : {{ seance.version_langue }}</li>
-                                </ul>
-                            </li>
-                        {% endfor %}
-                    </ul>
-                </div>
-                <div class="col-3">
-                    <img src="{{ url_for('static', filename='Ressources/Images/' ~ film_info.affiche) }}" class="img-fluid" alt="Affiche Smile">
-                </div>
-            </div>
+          <h2 class="h5 fw-bold text-uppercase text-muted mb-2">Résumé</h2>
+          <p class="lead fs-6 text-body" style="line-height: 1.7;">
+            {{ film_info.resume }}
+          </p>
         </div>
 
-        <br><br>
+        <div class="col-8 col-sm-6 col-md-4 col-lg-3 mx-auto order-1 order-md-2">
+          <div class="ratio rounded overflow-hidden shadow" style="--bs-aspect-ratio: 150%;">
+            <img src="{{ url_for('static', filename='Ressources/Images/' ~ film_info.affiche) }}" 
+                 class="object-fit-cover" 
+                 alt="Affiche de {{ film_info.titre }}">
+          </div>
+        </div>
 
-        <a href="/" class="btn btn-primary">Revenir à l'accueil</a>
+      </div>
     </div>
+  </div>
+
+  <div class="mb-4">
+    <h2 class="h4 fw-bold mb-3">Séances disponibles</h2>
+    
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3">
+      {% for seance in seances %}
+      <div class="col">
+        <div class="card h-100 shadow-sm border-0">
+          <div class="card-body">
+            <p class="fw-bold mb-2 text-primary">{{ seance.heure_date }}</p>
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="text-muted small">Salle {{ seance.num }}</span>
+              <span class="badge bg-dark">{{ seance.version_langue }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <div class="col-12">
+        <div class="alert alert-light border text-muted">
+          Aucune séance programmée pour ce film actuellement.
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="text-center mt-5">
+    <a href="/" class="btn btn-primary px-4">Revenir à l'accueil</a>
+  </div>
+
+</div>
 {% endblock %}

@@ -34,3 +34,24 @@ jobs:
 
       - name: Executer les tests
         run: python -m pytest
+
+      - name: Mettre a jour le site sur Alwaysdata
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ssh-messal-guillaume.alwasdata.net
+          username: messal-guillaume
+          key: ${{ secrets.ALWAYSDATA_SSH_KEY }}
+          port: 22
+          script: |
+            cd /home/messal-guillaume/www/messalProjetCinema/flaskCine
+            git pull --ff-only origin main
+      
+      - name: Redemarrer le site Alwaysdata
+        env:
+          API_TOKEN: ${{ secrets.ALWAYSDATA_API_TOKEN }}
+          SITE_ID: ${{ secrets.ALWAYSDATA_SITE_ID }}
+        run: |
+          curl --fail --silent --show-error \
+          --request POST \
+          --user "${API_TOKEN} account=messal-guillaume:" \
+          "https://api.alwaysdata.com/v1/site/${SITE_ID}/restart/"

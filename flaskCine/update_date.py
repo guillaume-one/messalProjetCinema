@@ -48,7 +48,7 @@ def mettre_a_jour_seances():
         for seance in seances:
             nouvelle_date = generer_date_proche()
             cursor.execute(
-                'UPDATE seances SET heure_date = %s WHERE ID = %s',
+                'UPDATE seances SET horaire = %s WHERE ID = %s',
                 (nouvelle_date, seance['ID']),
             )
             print(f"Séance ID {seance['ID']} mise à jour -> {nouvelle_date}")

@@ -60,7 +60,7 @@ def index():
 
     cursor.execute("SET lc_time_names = 'fr_FR';")
 
-    requete = "SELECT seances.ID, DATE_FORMAT(heure_date, '%W %e %M %Y à %H:%i') as heure_date, id_film, id_salle, film.titre, salle.num, film.resume, film.affiche, film.interdit_moins_16_ans FROM seances JOIN film ON film.ID = seances.id_film JOIN salle ON seances.id_salle = salle.ID ORDER BY heure_date LIMIT 3;"
+    requete = "SELECT seances.ID, DATE_FORMAT(horaire, '%W %e %M %Y à %H:%i') as horaire, id_film, id_salle, film.titre, salle.num, film.resume, film.affiche, film.interdiction FROM seances JOIN film ON film.ID = seances.id_film JOIN salle ON seances.id_salle = salle.ID ORDER BY horaire LIMIT 3;"
     cursor.execute(requete)
 
     prochaines_seances = cursor.fetchall()
@@ -79,8 +79,22 @@ def seances():
     co = get_db_connection()
     cursor = co.cursor()
 
-    requete_film = "SELECT * FROM seances JOIN salle ON seances.id_salle=salle.id JOIN film ON seances.id_film=film.id ORDER BY seances.heure_date ASC;"
-    cursor.execute(requete_film)
+    cursor.execute("SET lc_time_names = 'fr_FR';")
+
+    requete_film = requete_seances = """
+            SELECT 
+                salle.nom,
+                film.id as id_film,
+                film.titre,
+                seances.version,
+                DATE_FORMAT(seances.horaire, %s) AS horaire,
+                film.affiche
+            FROM seances
+            JOIN salle ON seances.id_salle = salle.id
+            JOIN film ON seances.id_film = film.id
+            ORDER BY seances.horaire ASC;
+        """
+    cursor.execute(requete_film, ("%W %e %M %Y à %H:%i",))
     info_seances_films = cursor.fetchall()
 
     requete_film = "SELECT * FROM film;"
@@ -99,9 +113,9 @@ def seance(num_salle):
     co = get_db_connection()
     cursor = co.cursor()
 
-    requete_seance = """SELECT film.titre, seances.heure_date, seances.version_langue, film.interdit_moins_16_ans FROM film
+    requete_seance = """SELECT film.titre, seances.horaire, seances.version, film.interdiction FROM film
                       JOIN seances ON film.id = seances.id_film JOIN salle ON seances.id_salle = salle.ID 
-                      WHERE salle.num = %s and seances.heure_date > NOW() ORDER BY seances.heure_date ASC;"""
+                      WHERE salle.num = %s and seances.horaire > NOW() ORDER BY seances.horaire ASC;"""
 
     cursor.execute(requete_seance, num_salle)
     seances = cursor.fetchall()
@@ -120,9 +134,9 @@ def seance(num_salle):
 def seance_json(num_salle):
     co = get_db_connection()
     cursor = co.cursor()
-    requete_seance = """SELECT film.titre, seances.heure_date, seances.version_langue, film.interdit_moins_16_ans 
+    requete_seance = """SELECT film.titre, seances.horaire, seances.version, film.interdiction 
                         FROM film JOIN seances ON film.id = seances.id_film JOIN salle ON seances.id_salle = salle.ID
-                        WHERE salle.num = %s and seances.heure_date > NOW() ORDER BY seances.heure_date ASC;"""
+                        WHERE salle.num = %s and seances.horaire > NOW() ORDER BY seances.horaire ASC;"""
 
     cursor.execute(requete_seance, num_salle)
     seances = cursor.fetchall()
@@ -166,7 +180,7 @@ def film(id_film):
     films = cursor.fetchall()
     cursor.execute("SET lc_time_names = 'fr_FR';")
     requete_seances = """
-    SELECT salle.num, seances.version_langue, DATE_FORMAT(seances.heure_date, %s) as heure_date FROM seances JOIN salle ON seances.id_salle=salle.id JOIN film ON seances.id_film=film.id WHERE seances.id_film = %s;"""
+    SELECT salle.num, seances.version, DATE_FORMAT(seances.horaire, %s) as horaire FROM seances JOIN salle ON seances.id_salle=salle.id JOIN film ON seances.id_film=film.id WHERE seances.id_film = %s;"""
     cursor.execute(requete_seances, ("%W %e %M %Y à %H:%i", id_film))
 
     seances = cursor.fetchall()
@@ -231,7 +245,7 @@ def add_film():
         co = get_db_connection()
         cursor = co.cursor()
 
-        sql = "INSERT INTO film (titre, resume, duree, interdit_moins_16_ans, langue, affiche) VALUES (%s, %s, %s, %s, %s, %s);"
+        sql = "INSERT INTO film (titre, resume, duree, interdiction, langue, affiche) VALUES (%s, %s, %s, %s, %s, %s);"
 
         cursor.execute(sql, (titre, resume, duree, interdiction, langue, nom_image))
         co.commit()
@@ -264,18 +278,18 @@ def add_seance():
 
     id_film = int(request.form.get('film'))
     id_salle = int(request.form.get('salle'))
-    heure_date = request.form.get('heure_date')
-    version_langue = request.form.get('langue')
+    horaire = request.form.get('horaire')
+    version = request.form.get('langue')
 
-    requete_sql = "INSERT INTO seances (heure_date, id_salle, id_film, version_langue) VALUES (%s, %s, %s, %s)"
-    cursor.execute(requete_sql, (heure_date, id_salle, id_film, version_langue))
+    requete_sql = "INSERT INTO seances (horaire, id_salle, id_film, version) VALUES (%s, %s, %s, %s)"
+    cursor.execute(requete_sql, (horaire, id_salle, id_film, version))
     co.commit()
 
     requete_film = "SELECT * FROM film WHERE id = %s"
     cursor.execute(requete_film, id_film)
     titre = cursor.fetchone()["titre"]
 
-    heure_affichage = datetime.fromisoformat(heure_date).strftime("%d/%m/%Y à %Hh%M")
+    heure_affichage = datetime.fromisoformat(horaire).strftime("%d/%m/%Y à %Hh%M")
 
     message_succes = "La séance du " + heure_affichage + " concernant le film " + titre + " a bien été enregistrée."
     

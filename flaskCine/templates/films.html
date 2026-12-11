@@ -10,7 +10,7 @@
     {% for film in films %}
     <div class="col">
       <div class="card h-100 shadow-sm border-0 overflow-hidden">
-        <a href="/film/{{ film.id }}" class="text-decoration-none text-dark">
+        <a href="/film/{{ film.id_film }}" class="text-decoration-none text-dark">
           <div class="ratio" style="--bs-aspect-ratio: 150%;">
             <img src="{{ url_for('static', filename='Ressources/Images/' ~ film.affiche) }}" 
                  class="card-img-top object-fit-cover" 

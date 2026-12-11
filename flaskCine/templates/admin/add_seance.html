@@ -40,22 +40,22 @@
                             <label for="salle" class="form-label fw-medium">Salle</label>
                             <select class="form-select" id="salle" name="salle" required>
                                 {% for salle in salles %}
-                                    <option value="{{ salle.ID }}">{{ salle.Nom }}</option>
+                                    <option value="{{ salle.ID }}">{{ salle.nom }}</option>
                                 {% endfor %}
                             </select>
                         </div>
 
                         <div class="mb-3">
-                            <label for="heure_date" class="form-label fw-medium">Heure et date de la séance</label>
-                            <input type="datetime-local" class="form-control" id="heure_date" name="heure_date" required>
+                            <label for="horaire" class="form-label fw-medium">Heure et date de la séance</label>
+                            <input type="datetime-local" class="form-control" id="horaire" name="horaire" required>
                         </div>
 
                         <div class="mb-3">
                             <label for="langue" class="form-label fw-medium">Version du film</label>
                             <select class="form-select" id="langue" name="langue" required>
-                                <option value="VF">Version Fançaise (VF)</option>
-                                <option value="VO">Version Originale (VO)</option>
-                                <option value="VOSTFR">Version Originale Sous-Titrée Français (VOSTFR)</option>
+                                <option value="F">Version Française (VF)</option>
+                                <option value="O">Version Originale (VO)</option>
+                                <option value="OSTFR">Version Originale Sous-Titrée Français (VOSTFR)</option>
                             </select>
                         </div>
 

@@ -20,11 +20,11 @@
 
         <div class="card-body d-flex flex-column justify-content-between">
           <div>
-            <h5 class="card-title h6 fw-bold mb-1">Salle {{ film.id_salle }}</h5>
-            <p class="card-text text-muted small mb-3">{{ film.heure_date }}</p>
+            <h5 class="card-title h6 fw-bold mb-1">{{ film.nom }}</h5>
+            <p class="card-text text-muted small mb-3">{{ film.horaire }}</p>
           </div>
           <div>
-            <span class="badge bg-dark">{{ film.version_langue }}</span>
+            <span class="badge bg-dark">V{{ film.version }}</span>
           </div>
         </div>
       </div>

@@ -15,9 +15,9 @@
           <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
             <h1 class="display-6 fw-bold mb-0">{{ film_info.titre }}</h1>
             
-            {% if film_info.interdit_moins_16_ans %}
-              <img src="{{ url_for('static', filename='Ressources/Images/interdiction-moins-de-16-ans.png') }}" 
-                   alt="Interdit aux moins de 16 ans" 
+            {% if film_info.interdiction != 0 %}
+              <img src="{{ url_for('static', filename='Ressources/Images/limite_age_' ~ film_info.interdiction ~ '.png') }}" 
+                   alt="Interdit aux moins de {{ film_info.interdiction }} ans" 
                    style="height: 45px;">
             {% endif %}
           </div>
@@ -52,10 +52,10 @@
       <div class="col">
         <div class="card h-100 shadow-sm border-0">
           <div class="card-body">
-            <p class="fw-bold mb-2 text-primary">{{ seance.heure_date }}</p>
+            <p class="fw-bold mb-2 text-primary">{{ seance.horaire }}</p>
             <div class="d-flex justify-content-between align-items-center">
               <span class="text-muted small">Salle {{ seance.num }}</span>
-              <span class="badge bg-dark">{{ seance.version_langue }}</span>
+              <span class="badge bg-dark">V{{ seance.version }}</span>
             </div>
           </div>
         </div>

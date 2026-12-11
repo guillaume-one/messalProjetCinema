@@ -140,7 +140,11 @@ def seance_json(num_salle):
 
     cursor.execute(requete_seance, ("%Hh%i", num_salle))
     seances = cursor.fetchall()
-    print(seances)
+    for seance in seances:
+        if seance['interdiction'] != 0:
+            seance['interdiction'] = 1
+        else:
+            seance['interdiction'] = 0
     cursor.close()
     co.close()
 

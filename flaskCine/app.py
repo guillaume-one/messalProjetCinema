@@ -134,11 +134,11 @@ def seance(num_salle):
 def seance_json(num_salle):
     co = get_db_connection()
     cursor = co.cursor()
-    requete_seance = """SELECT film.titre, seances.horaire, seances.version, film.interdiction 
+    requete_seance = """SELECT film.titre, DATE_FORMAT(seances.horaire, %s) as horaire, seances.version, film.interdiction 
                         FROM film JOIN seances ON film.id = seances.id_film JOIN salle ON seances.id_salle = salle.ID
                         WHERE salle.num = %s and seances.horaire > NOW() ORDER BY seances.horaire ASC;"""
 
-    cursor.execute(requete_seance, num_salle)
+    cursor.execute(requete_seance, ("%Hh%i", num_salle))
     seances = cursor.fetchall()
     print(seances)
     cursor.close()
